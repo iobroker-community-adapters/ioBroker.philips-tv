@@ -17,6 +17,9 @@ Adapter to control Philips TVs via network
 The developers of this module are in no way endorsed by or affiliated with Koninklijke Philips N.V., 
 or any associated subsidiaries, logos or trademarks.
 
+## Credits
+This adapter would not have been possible without the great work of @AlCalzone (https://github.com/alcalzone), who created the previous releases of this adapter.
+
 ## Changelog
 <!--
     Placeholder for the next version (at the beginning of the line):
@@ -27,6 +30,7 @@ or any associated subsidiaries, logos or trademarks.
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
 - (copilot) Adapter requires Node.js >= 22.19.0 now
+- (mcm1957) Adapter has been migrated to iobroker-community-adapters organisation
 
 ### 0.5.4 (2024-07-29)
 * (foxriver76) fixed the pairing process due to changes in json config
