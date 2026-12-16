@@ -148,11 +148,9 @@
             "type": "sendTo",
             "command": "submitPin",
             "jsonData": "{ \"data\": \"${data.pinCode}\" }",
+            "useNative": true,
             "label": "Submit PIN",
             "hidden": "data.apiVersion !== 6 || data.apiType !== 'Android'",
-            "confirm": {
-                "text": "Please refresh the website after submitting!"
-            },
             "xs": 12,
             "sm": 12,
             "md": 6,

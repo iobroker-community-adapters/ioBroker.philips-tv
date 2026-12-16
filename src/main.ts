@@ -7,6 +7,8 @@ import type { ActiveChannelObject, ApplicationCache, TVCache } from './lib/types
 type LaunchApplicationPayload = Parameters<PhilipsTV['launchApplication']>[0];
 /** Argument of PhilipsTV.launchTVChannel() */
 type LaunchTVChannelPayload = Parameters<PhilipsTV['launchTVChannel']>[0];
+/** Result of the pairing, stored in `native` */
+type PairingCredentials = Pick<ioBroker.AdapterConfig, 'apiUser' | 'apiPass'>;
 
 class PhilipsTvAndroid extends utils.Adapter {
     private tv: PhilipsTV | undefined;
@@ -305,10 +307,20 @@ class PhilipsTvAndroid extends utils.Adapter {
                 );
                 return;
             }
+            let credentials: PairingCredentials | undefined;
             try {
-                await this.performAuthentication(this.authTimestamp, obj.message.data);
+                credentials = await this.performAuthentication(this.authTimestamp, obj.message.data);
             } catch (e) {
                 this.sendTo(obj.from, obj.command, { error: this.errorToText(e) }, obj.callback);
+                return;
+            }
+            if (credentials) {
+                // The config dialog takes the credentials into the form (`useNative`) and asks to save it, so
+                // they are stored together with the IP address, which may not have been saved yet
+                this.sendTo(obj.from, obj.command, { native: credentials, saveConfig: true }, obj.callback);
+                // Store them directly too, so they are kept even if the dialog is closed without saving.
+                // This restarts the instance, so it comes after the answer.
+                await this.storeCredentials(credentials);
                 return;
             }
         }
@@ -337,20 +349,32 @@ class PhilipsTvAndroid extends utils.Adapter {
      * @param timestamp timestamp of pairing request
      * @param pin pin shown on tv
      */
-    private async performAuthentication(timestamp: number, pin: string): Promise<void> {
+    private async performAuthentication(timestamp: number, pin: string): Promise<PairingCredentials | undefined> {
         if (!this.tv) {
             this.log.warn('Pairing needs to be started before performing authentication');
-            return;
+            return undefined;
         }
         // philips-tv-api declares the timestamp as string, but it ends up as `auth_timestamp` in the JSON payload:
         // keep passing the number exactly as the TV sent it
         const res = await this.tv.authorizePair(timestamp as unknown as string, pin);
-        // res.apiUser and res.apiPass
-        const instanceObj = await this.getForeignObjectAsync(`system.adapter.${this.namespace}`);
-        if (instanceObj) {
-            instanceObj.native.apiUser = res.apiUser;
-            instanceObj.native.apiPass = res.apiPass;
-            await this.setForeignObjectAsync(`system.adapter.${this.namespace}`, instanceObj);
+        return { apiUser: res.apiUser as string, apiPass: res.apiPass as string };
+    }
+
+    /**
+     * Writes the credentials of the pairing into the instance object (restarts the instance)
+     *
+     * @param credentials user and password created by the pairing
+     */
+    private async storeCredentials(credentials: PairingCredentials): Promise<void> {
+        try {
+            const instanceObj = await this.getForeignObjectAsync(`system.adapter.${this.namespace}`);
+            if (instanceObj) {
+                instanceObj.native.apiUser = credentials.apiUser;
+                instanceObj.native.apiPass = credentials.apiPass;
+                await this.setForeignObjectAsync(`system.adapter.${this.namespace}`, instanceObj);
+            }
+        } catch (e) {
+            this.log.error(`Cannot store the credentials of the pairing: ${this.errorToText(e)}`);
         }
     }
 
