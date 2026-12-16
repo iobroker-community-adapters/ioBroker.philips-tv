@@ -292,6 +292,8 @@ class PhilipsTvAndroid extends utils.Adapter {
                 } else {
                     this.sendTo(obj.from, obj.command, { error: message }, obj.callback);
                 }
+                // answer only once: the error is the response
+                return;
             }
         } else if (obj.command === 'submitPin') {
             if (!this.authTimestamp) {
@@ -307,6 +309,7 @@ class PhilipsTvAndroid extends utils.Adapter {
                 await this.performAuthentication(this.authTimestamp, obj.message.data);
             } catch (e) {
                 this.sendTo(obj.from, obj.command, { error: this.errorToText(e) }, obj.callback);
+                return;
             }
         }
 
