@@ -25,8 +25,7 @@ This adapter would not have been possible without the great work of @AlCalzone (
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-
-### **WORK IN PROGRESS**
+### 1.0.0 (2026-12-16)
 - (bluefox) The build toolchain was modernized: TypeScript 6, ESLint 9 with `@iobroker/eslint-config`, `@iobroker/testing` without chai
 - (bluefox) The configuration dialog is responsive now and uses translation files (added Ukrainian)
 - (bluefox) After submitting the PIN, the configuration dialog takes over the credentials and asks to save, so an IP address that was not saved yet is no longer lost (#446)
@@ -51,39 +50,6 @@ Please delete `customAmbilightCommand` manually
 
 ### 0.5.1 (2022-10-17)
 * (foxriver76) fix `ESOCKETTIMEDOUT` on post requests
-
-### 0.5.0 (2022-10-17)
-* (foxriver76) added new state `hdmiInput` without relying on Google Assistant
-
-### 0.4.5 (2022-10-06)
-* (foxriver76) fixed communication with API
-
-### 0.4.4 (2022-10-06)
-* (foxriver76) fix build
-
-### 0.4.3 (2022-10-06)
-* (foxriver76) try to fix `ESOCKETTIMEDOUT`
-
-### 0.4.0 (2022-09-17)
-* (foxriver76) marked state definitions of launch commands to be read-only
-* (foxriver76) we now use the real device name for the device object
-* (foxriver76) workaround to switch hdmi input via Google Assistant
-
-### 0.3.2 (2022-09-17)
-* (foxriver76) corrected button `PlayPause` to lowercase `playPause`
-
-### 0.3.1 (2022-09-16)
-* (foxriver76) added admin v5 dependency
-
-### 0.3.0 (2022-09-12)
-* (foxriver76) adapter rework to support Android and JointSpace V6 API
-* __BREAKING__: Please use the adapter config to configure this instance properly
-
-### 0.2.0
-* (AlCalzone) Support sending key presses
-
-### 0.1.0
-* (AlCalzone) Initial release
 
 ## License
 MIT License
