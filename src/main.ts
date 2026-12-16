@@ -21,6 +21,8 @@ class PhilipsTvAndroid extends utils.Adapter {
     private ambilightPlusHueSupported = false;
     private firstPoll = true;
     private setSourceSupported = false;
+    /** false once the TV answered 404 on /powerstate */
+    private powerStateSupported = true;
 
     public constructor(options: Partial<utils.AdapterOptions> = {}) {
         super({
@@ -391,8 +393,7 @@ class PhilipsTvAndroid extends utils.Adapter {
             await this.setStateAsync('settings.volume', volumeRes.current, true);
             await this.setStateAsync('settings.muted', volumeRes.muted, true);
 
-            const powerRes = await this.tv.getPowerState();
-            await this.setStateAsync('settings.power', powerRes.powerstate === 'On', true);
+            await this.setStateAsync('settings.power', await this.pollPowerState(this.tv), true);
             await this.setStateChangedAsync('info.connection', true, true);
 
             if (this.ambilightSupported) {
@@ -441,6 +442,29 @@ class PhilipsTvAndroid extends utils.Adapter {
             this.pollTimer = undefined;
             void this.pollAPI();
         }, this.pollingInterval);
+    }
+
+    /**
+     * Reads the power state. Some TVs (e.g. JointSpace API v1) have no `/powerstate` endpoint and answer 404:
+     * then the TV counts as on as long as its API answers.
+     *
+     * @param tv API client
+     */
+    private async pollPowerState(tv: PhilipsTV): Promise<boolean> {
+        if (this.powerStateSupported) {
+            try {
+                const powerRes = await tv.getPowerState();
+                return powerRes.powerstate === 'On';
+            } catch (e) {
+                if (this.getHttpStatus(e) !== 404) {
+                    throw e;
+                }
+                this.powerStateSupported = false;
+                this.log.info('The TV does not report its power state, it is considered on as long as it answers');
+            }
+        }
+        // the volume was read just before, so the API answers
+        return true;
     }
 
     /**
@@ -612,6 +636,18 @@ class PhilipsTvAndroid extends utils.Adapter {
         } catch (e) {
             this.log.error(`Could not synchronize system information: ${this.errorToText(e)}`);
         }
+    }
+
+    /**
+     * philips-tv-api rejects with the response object of `request` if the TV answers with a status other than 200
+     *
+     * @param error any kind of thrown error
+     */
+    private getHttpStatus(error: unknown): number | undefined {
+        if (error && typeof error === 'object' && 'statusCode' in error && typeof error.statusCode === 'number') {
+            return error.statusCode;
+        }
+        return undefined;
     }
 
     /**
