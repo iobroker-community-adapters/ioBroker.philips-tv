@@ -1,0 +1,16 @@
+{
+    "IP address": "IP-adres",
+    "MAC address": "MAC-adres",
+    "If you want to use Wake-On-Lan": "Als je Wake-On-Lan wilt gebruiken",
+    "MAC address must be written in upper case": "Het MAC-adres moet in hoofdletters worden geschreven",
+    "Broadcast IP": "Broadcast-IP",
+    "Poll interval": "Poll-interval",
+    "API version": "API-versie",
+    "API type": "API-type",
+    "Not authenticated. Please start pairing! Then fill in the PIN shown on your TV screen.": "Niet geauthenticeerd. Start het koppelen! Vul daarna de pincode in die op je tv-scherm wordt getoond.",
+    "Start pairing process": "Koppelen starten",
+    "PIN code": "Pincode",
+    "Submit PIN": "Pincode verzenden",
+    "Please refresh the website after submitting!": "Vernieuw de website na het verzenden!",
+    "User:": "Gebruiker:"
+}

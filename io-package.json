@@ -103,6 +103,7 @@
       "it": "TV Philips",
       "es": "Televisor philips",
       "pl": "Telewizor Philips",
+      "uk": "Телевізор Philips",
       "zh-cn": "飞利浦电视"
     },
     "desc": {
@@ -115,6 +116,7 @@
       "it": "Adattatore per il controllo TV Philips",
       "es": "Adaptador para controlar Philips TVs",
       "pl": "Oficjalna strona Philips TV",
+      "uk": "Адаптер для керування телевізорами Philips",
       "zh-cn": "控制菲利普电视的道歉"
     },
     "authors": [
@@ -142,6 +144,7 @@
     "mode": "daemon",
     "type": "multimedia",
     "compact": true,
+    "nogit": true,
     "connectionType": "local",
     "dataSource": "poll",
     "adminUI": {
@@ -160,11 +163,14 @@
   },
   "native": {
     "ip": "",
+    "apiUser": "",
+    "apiPass": "",
     "broadcastIp": "255.255.255.255",
     "mac": "",
     "apiVersion": 6,
     "apiType": "Android",
-    "pollingInterval": 5000
+    "pollingInterval": 5000,
+    "pinCode": ""
   },
   "objects": [],
   "instanceObjects": [

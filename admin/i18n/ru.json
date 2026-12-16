@@ -1,0 +1,16 @@
+{
+    "IP address": "IP-адрес",
+    "MAC address": "MAC-адрес",
+    "If you want to use Wake-On-Lan": "Если вы хотите использовать Wake-On-Lan",
+    "MAC address must be written in upper case": "MAC-адрес должен быть написан заглавными буквами",
+    "Broadcast IP": "Широковещательный IP",
+    "Poll interval": "Интервал опроса",
+    "API version": "Версия API",
+    "API type": "Тип API",
+    "Not authenticated. Please start pairing! Then fill in the PIN shown on your TV screen.": "Не авторизовано. Пожалуйста, запустите сопряжение! Затем введите PIN-код, показанный на экране телевизора.",
+    "Start pairing process": "Начать сопряжение",
+    "PIN code": "PIN-код",
+    "Submit PIN": "Отправить PIN",
+    "Please refresh the website after submitting!": "Пожалуйста, обновите страницу после отправки!",
+    "User:": "Пользователь:"
+}

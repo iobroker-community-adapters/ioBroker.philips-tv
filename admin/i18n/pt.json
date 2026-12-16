@@ -1,0 +1,16 @@
+{
+    "IP address": "Endereço IP",
+    "MAC address": "Endereço MAC",
+    "If you want to use Wake-On-Lan": "Se você quiser usar Wake-On-Lan",
+    "MAC address must be written in upper case": "O endereço MAC deve ser escrito em letras maiúsculas",
+    "Broadcast IP": "IP de transmissão",
+    "Poll interval": "Intervalo de consulta",
+    "API version": "Versão da API",
+    "API type": "Tipo de API",
+    "Not authenticated. Please start pairing! Then fill in the PIN shown on your TV screen.": "Não autenticado. Por favor, comece a emparelhar! Em seguida, preencha o PIN mostrado em sua tela de TV.",
+    "Start pairing process": "Iniciar processo de emparelhamento",
+    "PIN code": "Código PIN",
+    "Submit PIN": "Enviar PIN",
+    "Please refresh the website after submitting!": "Por favor, atualize o site depois de enviar!",
+    "User:": "Usuário:"
+}

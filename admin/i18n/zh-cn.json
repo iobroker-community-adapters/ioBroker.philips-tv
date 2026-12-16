@@ -1,0 +1,16 @@
+{
+    "IP address": "IP 地址",
+    "MAC address": "MAC 地址",
+    "If you want to use Wake-On-Lan": "如果你想使用 Wake-On-Lan",
+    "MAC address must be written in upper case": "MAC 地址必须使用大写字母",
+    "Broadcast IP": "广播 IP",
+    "Poll interval": "轮询间隔",
+    "API version": "API 版本",
+    "API type": "API 类型",
+    "Not authenticated. Please start pairing! Then fill in the PIN shown on your TV screen.": "未认证。请开始配对！然后输入电视屏幕上显示的 PIN 码。",
+    "Start pairing process": "开始配对",
+    "PIN code": "PIN 码",
+    "Submit PIN": "提交 PIN",
+    "Please refresh the website after submitting!": "提交后请刷新页面！",
+    "User:": "用户:"
+}

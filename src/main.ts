@@ -1,65 +1,18 @@
 import * as utils from '@iobroker/adapter-core';
-import { PhilipsTV, Authentication, PhilipsTVConfig, Input } from 'philips-tv-api';
+import { PhilipsTV } from 'philips-tv-api';
+import type { Authentication, Input, PhilipsTVConfig } from 'philips-tv-api';
+import type { ActiveChannelObject, ApplicationCache, TVCache } from './lib/types';
 
-interface ApplicationCache {
-    version: number;
-    applications: Application[];
-}
-
-interface Application {
-    /** Application name */
-    label: string;
-    intent: IntentObject;
-    order: number;
-    id: string;
-    type: string;
-}
-
-interface IntentObject {
-    component: {
-        packageName: string;
-        className: string;
-    };
-    action: string;
-}
-
-interface TVCache {
-    version: number;
-    id: string;
-    listType: string;
-    medium: string;
-    operator: string;
-    installCountry: string;
-    Channel: Channel[];
-}
-
-interface Channel {
-    ccid: number;
-    preset: string;
-    name: string;
-    onid: number;
-    tsid: number;
-    sid: number;
-    serviceType: string;
-    type: string;
-    logoVersion: number;
-}
-
-interface ActiveChannelObject {
-    channel: Channel;
-    channelList: ChannelList;
-}
-
-interface ChannelList {
-    id: string;
-    version: string;
-}
+/** Argument of PhilipsTV.launchApplication() - the type itself is not exported by philips-tv-api */
+type LaunchApplicationPayload = Parameters<PhilipsTV['launchApplication']>[0];
+/** Argument of PhilipsTV.launchTVChannel() */
+type LaunchTVChannelPayload = Parameters<PhilipsTV['launchTVChannel']>[0];
 
 class PhilipsTvAndroid extends utils.Adapter {
     private tv: PhilipsTV | undefined;
     private pollingInterval = 5_000;
     private authTimestamp: number | undefined;
-    private pollTimer: NodeJS.Timer | undefined;
+    private pollTimer: ioBroker.Timeout | undefined;
     private apps: ApplicationCache | undefined;
     private channels: TVCache | undefined;
     private ambilightSupported = false;
@@ -70,12 +23,12 @@ class PhilipsTvAndroid extends utils.Adapter {
     public constructor(options: Partial<utils.AdapterOptions> = {}) {
         super({
             ...options,
-            name: 'philips-tv'
+            name: 'philips-tv',
         });
-        this.on('ready', this.onReady.bind(this));
-        this.on('stateChange', this.onStateChange.bind(this));
-        this.on('message', this.onMessage.bind(this));
-        this.on('unload', this.onUnload.bind(this));
+        this.on('ready', () => this.onReady());
+        this.on('stateChange', (id, state) => this.onStateChange(id, state));
+        this.on('message', obj => this.onMessage(obj));
+        this.on('unload', callback => this.onUnload(callback));
     }
 
     /**
@@ -101,7 +54,7 @@ class PhilipsTvAndroid extends utils.Adapter {
         const auth: Authentication = {
             user: this.config.apiUser,
             pass: this.config.apiPass,
-            sendImmediately: false
+            sendImmediately: false,
         };
 
         const tvConfig: PhilipsTVConfig = {
@@ -110,7 +63,7 @@ class PhilipsTvAndroid extends utils.Adapter {
             broadcastIP: this.config.broadcastIp,
             wakeOnLanRequests: 1,
             wakeOnLanTimeout: 1_000,
-            apiType: this.config.apiType
+            apiType: this.config.apiType,
         };
 
         try {
@@ -121,8 +74,9 @@ class PhilipsTvAndroid extends utils.Adapter {
                 return;
             }
 
-            this.pollTimer = setTimeout(() => {
-                this.pollAPI();
+            this.pollTimer = this.setTimeout(() => {
+                this.pollTimer = undefined;
+                void this.pollAPI();
             }, this.pollingInterval);
         } catch (e) {
             this.log.error(`Cannot create API client ${this.errorToText(e)}`);
@@ -135,16 +89,16 @@ class PhilipsTvAndroid extends utils.Adapter {
     private async onUnload(callback: () => void): Promise<void> {
         try {
             if (this.pollTimer) {
-                clearTimeout(this.pollTimer);
+                this.clearTimeout(this.pollTimer);
+                this.pollTimer = undefined;
             }
 
             await this.setStateAsync('settings.power', false, true);
             await this.setStateAsync('info.connection', false, true);
-
-            callback();
         } catch {
-            callback();
+            // ignore
         }
+        callback();
     }
 
     /**
@@ -204,7 +158,7 @@ class PhilipsTvAndroid extends utils.Adapter {
                     this.log.error(`Could not change mute status: ${this.errorToText(e)}`);
                 }
                 break;
-            case 'launchApp':
+            case 'launchApp': {
                 const appName = state.val as string;
 
                 if (!this.apps) {
@@ -216,7 +170,8 @@ class PhilipsTvAndroid extends utils.Adapter {
 
                 if (matchingApp) {
                     try {
-                        await this.tv.launchApplication(matchingApp as any);
+                        // The application object is sent as the TV delivered it (it has no `intent.extras`)
+                        await this.tv.launchApplication(matchingApp as unknown as LaunchApplicationPayload);
                     } catch (e) {
                         this.log.error(`Could not launch application "${appName}": ${this.errorToText(e)}`);
                     }
@@ -224,7 +179,8 @@ class PhilipsTvAndroid extends utils.Adapter {
                     this.log.error(`Application "${appName}" not found`);
                 }
                 break;
-            case 'launchTvChannel':
+            }
+            case 'launchTvChannel': {
                 const channelName = state.val as string;
 
                 if (!this.channels) {
@@ -241,7 +197,7 @@ class PhilipsTvAndroid extends utils.Adapter {
                         const currentChannel = (await this.tv.getCurrentTVChannel()) as ActiveChannelObject;
                         requestedChannel.channelList = currentChannel.channelList;
 
-                        await this.tv.launchTVChannel(requestedChannel as any);
+                        await this.tv.launchTVChannel(requestedChannel as unknown as LaunchTVChannelPayload);
                     } catch (e) {
                         this.log.error(`Could not launch TV channel "${channelName}": ${this.errorToText(e)}`);
                     }
@@ -249,6 +205,7 @@ class PhilipsTvAndroid extends utils.Adapter {
                     this.log.error(`Channel "${channelName}" not found`);
                 }
                 break;
+            }
             case 'ambilightPlusHueActive':
                 try {
                     await this.tv.setAmbilightPlusHueState(state.val as boolean);
@@ -265,22 +222,23 @@ class PhilipsTvAndroid extends utils.Adapter {
                 break;
             case 'currentAmbilightConfiguration':
                 try {
-                    await this.tv.sendCustomAmbilightCmd(JSON.parse(state.val as string));
+                    await this.tv.sendCustomAmbilightCmd(JSON.parse(state.val as string) as Record<string, unknown>);
                     await this.setForeignStateAsync(id, state.val, true);
                 } catch (e) {
                     this.log.error(`Could not set Ambilight configuration: ${this.errorToText(e)}`);
                 }
                 break;
-            case 'hdmiInputGoogleAssistant':
+            case 'hdmiInputGoogleAssistant': {
                 const googleAssistantCommand = {
                     intent: {
                         extras: { query: `HDMI ${state.val}` },
                         action: 'Intent {  act=android.intent.action.ASSIST cmp=com.google.android.katniss/com.google.android.apps.tvsearch.app.launch.trampoline.SearchActivityTrampoline flg=0x10200000 }',
                         component: {
                             packageName: 'com.google.android.katniss',
-                            className: 'com.google.android.apps.tvsearch.app.launch.trampoline.SearchActivityTrampoline'
-                        }
-                    }
+                            className:
+                                'com.google.android.apps.tvsearch.app.launch.trampoline.SearchActivityTrampoline',
+                        },
+                    },
                 };
 
                 try {
@@ -289,6 +247,7 @@ class PhilipsTvAndroid extends utils.Adapter {
                     this.log.error(`Could not set HDMI input via Google assistant: ${this.errorToText(e)}`);
                 }
                 break;
+            }
             case 'hdmiInput': {
                 try {
                     await this.tv.setSource(state.val as Input);
@@ -304,6 +263,7 @@ class PhilipsTvAndroid extends utils.Adapter {
 
     /**
      * Handle messages send to this instance
+     *
      * @param obj the message object
      */
     private async onMessage(obj: ioBroker.Message): Promise<void> {
@@ -317,7 +277,7 @@ class PhilipsTvAndroid extends utils.Adapter {
                 obj.from,
                 obj.command,
                 { error: `Unknown message payload for "${obj.command}": ${JSON.stringify(obj.message)}` },
-                obj.callback
+                obj.callback,
             );
             return;
         }
@@ -325,11 +285,12 @@ class PhilipsTvAndroid extends utils.Adapter {
         if (obj.command === 'pairing') {
             try {
                 await this.startPairing(obj.message.data);
-            } catch (e: any) {
-                if (e.message === 'ETIMEDOUT') {
+            } catch (e) {
+                const message = (e as Error).message;
+                if (message === 'ETIMEDOUT') {
                     this.sendTo(obj.from, obj.command, { error: 'Timeout' }, obj.callback);
                 } else {
-                    this.sendTo(obj.from, obj.command, { error: e.message }, obj.callback);
+                    this.sendTo(obj.from, obj.command, { error: message }, obj.callback);
                 }
             }
         } else if (obj.command === 'submitPin') {
@@ -338,7 +299,7 @@ class PhilipsTvAndroid extends utils.Adapter {
                     obj.from,
                     obj.command,
                     { error: 'You need to request pairing before you can enter the PIN code' },
-                    obj.callback
+                    obj.callback,
                 );
                 return;
             }
@@ -369,6 +330,7 @@ class PhilipsTvAndroid extends utils.Adapter {
 
     /**
      * Performs the authentication with given pin
+     *
      * @param timestamp timestamp of pairing request
      * @param pin pin shown on tv
      */
@@ -377,7 +339,9 @@ class PhilipsTvAndroid extends utils.Adapter {
             this.log.warn('Pairing needs to be started before performing authentication');
             return;
         }
-        const res = await this.tv.authorizePair(timestamp as any, pin);
+        // philips-tv-api declares the timestamp as string, but it ends up as `auth_timestamp` in the JSON payload:
+        // keep passing the number exactly as the TV sent it
+        const res = await this.tv.authorizePair(timestamp as unknown as string, pin);
         // res.apiUser and res.apiPass
         const instanceObj = await this.getForeignObjectAsync(`system.adapter.${this.namespace}`);
         if (instanceObj) {
@@ -430,12 +394,13 @@ class PhilipsTvAndroid extends utils.Adapter {
                 await this.checkAmbilightSupport();
                 await this.syncSystemInfo();
             }
-        } catch (e: any) {
+        } catch (e) {
+            const code = (e as NodeJS.ErrnoException).code;
             if (
-                e.code === 'ECONNREFUSED' ||
-                e.code === 'ETIMEDOUT' ||
-                e.code === 'ESOCKETTIMEDOUT' ||
-                e.code === 'EHOSTUNREACH'
+                code === 'ECONNREFUSED' ||
+                code === 'ETIMEDOUT' ||
+                code === 'ESOCKETTIMEDOUT' ||
+                code === 'EHOSTUNREACH'
             ) {
                 this.log.debug('The TV seems to be turned off');
             } else {
@@ -445,8 +410,9 @@ class PhilipsTvAndroid extends utils.Adapter {
             await this.setStateChangedAsync('info.connection', false, true);
         }
 
-        this.pollTimer = setTimeout(() => {
-            this.pollAPI();
+        this.pollTimer = this.setTimeout(() => {
+            this.pollTimer = undefined;
+            void this.pollAPI();
         }, this.pollingInterval);
     }
 
@@ -465,9 +431,9 @@ class PhilipsTvAndroid extends utils.Adapter {
                     type: 'string',
                     read: false,
                     write: true,
-                    states: appLabels
+                    states: appLabels,
                 },
-                native: {}
+                native: {},
             });
 
             await this.extendObjectAsync('settings.hdmiInputGoogleAssistant', {
@@ -477,9 +443,9 @@ class PhilipsTvAndroid extends utils.Adapter {
                     name: 'Switch HDMI input',
                     type: 'number',
                     read: false,
-                    write: true
+                    write: true,
                 },
-                native: {}
+                native: {},
             });
         } catch (e) {
             this.log.debug(`No app launch support: ${this.errorToText(e)}`);
@@ -501,9 +467,9 @@ class PhilipsTvAndroid extends utils.Adapter {
                     type: 'string',
                     read: false,
                     write: true,
-                    states: channelNames
+                    states: channelNames,
                 },
-                native: {}
+                native: {},
             });
         } catch (e) {
             this.log.debug(`No channel launch support: ${this.errorToText(e)}`);
@@ -524,9 +490,9 @@ class PhilipsTvAndroid extends utils.Adapter {
                     name: 'Ambilight activation status',
                     type: 'boolean',
                     read: true,
-                    write: true
+                    write: true,
                 },
-                native: {}
+                native: {},
             });
 
             await this.extendObjectAsync('settings.currentAmbilightConfiguration', {
@@ -537,9 +503,9 @@ class PhilipsTvAndroid extends utils.Adapter {
                     type: 'string',
                     read: false,
                     write: true,
-                    def: '{"styleName":"FOLLOW_VIDEO","isExpert":false,"menuSetting":"GAME"}'
+                    def: '{"styleName":"FOLLOW_VIDEO","isExpert":false,"menuSetting":"GAME"}',
                 },
-                native: {}
+                native: {},
             });
 
             await this.setStateAsync('settings.ambilightActive', ambiHueState, true);
@@ -565,9 +531,9 @@ class PhilipsTvAndroid extends utils.Adapter {
                         type: 'string',
                         read: false,
                         write: true,
-                        states: ['HDMI 1', 'HDMI 2', 'HDMI 3', 'HDMI 4']
+                        states: ['HDMI 1', 'HDMI 2', 'HDMI 3', 'HDMI 4'],
                     },
-                    native: {}
+                    native: {},
                 });
             } else {
                 this.setSourceSupported = false;
@@ -592,9 +558,9 @@ class PhilipsTvAndroid extends utils.Adapter {
                     name: 'Ambilight + Hue activation status',
                     type: 'boolean',
                     read: true,
-                    write: true
+                    write: true,
                 },
-                native: {}
+                native: {},
             });
 
             await this.setStateAsync('settings.ambilightPlusHueActive', ambiHueState, true);
@@ -612,9 +578,9 @@ class PhilipsTvAndroid extends utils.Adapter {
                 // @ts-expect-error we are allowed to create this as device
                 type: 'device',
                 common: {
-                    name: res.name
+                    name: res.name,
                 },
-                native: res
+                native: res,
             });
         } catch (e) {
             this.log.error(`Could not synchronize system information: ${this.errorToText(e)}`);
@@ -629,9 +595,8 @@ class PhilipsTvAndroid extends utils.Adapter {
     private errorToText(error: unknown): string {
         if (error instanceof Error) {
             return error.message;
-        } else {
-            return JSON.stringify(error);
         }
+        return JSON.stringify(error);
     }
 }
 

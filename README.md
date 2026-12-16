@@ -8,7 +8,7 @@
 
 [![NPM](https://nodei.co/npm/iobroker.philips-tv.png?downloads=true)](https://nodei.co/npm/iobroker.philips-tv/)
 
-**Tests:** ![Test and Release](https://github.com/AlCalzone/ioBroker.philips-tv/workflows/Test%20and%20Release/badge.svg)
+**Tests:** ![Test and Release](https://github.com/iobroker-community-adapters/ioBroker.philips-tv/workflows/Test%20and%20Release/badge.svg)
 
 ## Philips TV adapter for ioBroker
 Adapter to control Philips TVs via network
@@ -27,6 +27,8 @@ This adapter would not have been possible without the great work of @AlCalzone (
 -->
 
 ### **WORK IN PROGRESS**
+- (bluefox) The build toolchain was modernized: TypeScript 6, ESLint 9 with `@iobroker/eslint-config`, `@iobroker/testing` without chai
+- (bluefox) The configuration dialog is responsive now and uses translation files (added Ukrainian)
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
 - (copilot) Adapter requires Node.js >= 22.19.0 now
