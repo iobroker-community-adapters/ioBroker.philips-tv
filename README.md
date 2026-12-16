@@ -32,6 +32,7 @@ This adapter would not have been possible without the great work of @AlCalzone (
 - (bluefox) After submitting the PIN, the configuration dialog takes over the credentials and asks to save, so an IP address that was not saved yet is no longer lost (#446)
 - (bluefox) Errors of the pairing were answered twice to the configuration dialog
 - (bluefox) TVs without power state endpoint (e.g. API v1) no longer log an error on every poll, they count as on while the API answers (#433, #456)
+- (bluefox) HTTP errors of the TV are logged as short message with status and URL instead of the whole response
 - (copilot) Adapter requires js-controller >= 7.2.5 now
 - (copilot) Adapter requires admin >= 8.3.5 now
 - (copilot) Adapter requires Node.js >= 22.19.0 now

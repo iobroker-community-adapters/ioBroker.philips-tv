@@ -659,6 +659,12 @@ class PhilipsTvAndroid extends utils.Adapter {
         if (error instanceof Error) {
             return error.message;
         }
+        const status = this.getHttpStatus(error);
+        if (status !== undefined) {
+            // the whole response object of `request` (body, headers, request) is far too long for the log
+            const url = (error as { request?: { uri?: { href?: string } } }).request?.uri?.href;
+            return url ? `HTTP status ${status} from ${url}` : `HTTP status ${status}`;
+        }
         return JSON.stringify(error);
     }
 }
