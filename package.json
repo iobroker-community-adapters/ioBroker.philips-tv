@@ -24,7 +24,7 @@
     "url": "git+https://github.com/iobroker-community-adapters/ioBroker.philips-tv.git"
   },
   "dependencies": {
-    "@iobroker/adapter-core": "^3.4.3",
+    "@iobroker/adapter-core": "^3.5.0",
     "philips-tv-api": "https://github.com/foxriver76/philipsandroidtv/tarball/d90e61de1ebf5cf07ab3b90c87d11afe02231025"
   },
   "devDependencies": {
