@@ -165,7 +165,7 @@
             "type": "staticText",
             "text": "User:",
             "hidden": "!data.apiUser || data.apiVersion !== 6 || data.apiType !== 'Android'",
-            "xs": 4,
+            "xs": 12,
             "sm": 3,
             "md": 2,
             "lg": 1,
@@ -178,11 +178,11 @@
             "type": "staticText",
             "hidden": "!data.apiUser || data.apiVersion !== 6 || data.apiType !== 'Android'",
             "text": "${data.apiUser}",
-            "xs": 8,
+            "xs": 12,
             "sm": 9,
-            "md": 10,
-            "lg": 11,
-            "xl": 11
+            "md": 9,
+            "lg": 9,
+            "xl": 9
         }
     }
 }
